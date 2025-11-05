@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Permitir tráfico HTTP no encriptado para desarrollo local -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- IP de desarrollo local (PC en red WiFi) -->
+        <domain includeSubdomains="true">192.168.1.200</domain>
+        <!-- Para emulador Android -->
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <!-- Localhost -->
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>
