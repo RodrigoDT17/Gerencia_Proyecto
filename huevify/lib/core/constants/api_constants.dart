@@ -4,7 +4,7 @@ class ApiConstants {
   // URL para dispositivo físico (celular) - Usar IP de la PC
   //static const String baseUrl = 'http://192.168.1.200:3000/api'; wifi MONTY
   //static const String baseUrl = 'http://192.168.1.41:3000/api'; // Wifi Monty2
-  static const String baseUrl = 'http://192.168.18.23:3000/api'; // Wifi Monty3
+  static const String baseUrl = 'http://192.168.18.23:3000/api'; // Wifi Rodrigo 
   // Para emulador Android usar: 'http://10.0.2.2:3000/api'
   // Para Chrome/navegador usar: 'http://localhost:3000/api'
   // En producción, usar la URL del servidor desplegado
