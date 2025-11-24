@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Huevify API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .response {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            border-radius: 3px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+        .info {
+            color: #666;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        .token-display {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            word-break: break-all;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥚 Huevify API - Test</h1>
+        
+        <div class="test-section">
+            <h3>1. Health Check</h3>
+            <p class="info">Verifica que el servidor esté corriendo</p>
+            <button onclick="testHealth()">Probar Health</button>
+            <div id="health-response"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Login</h3>
+            <p class="info">Email: admin@huevify.com | Password: admin123</p>
+            <button onclick="testLogin()">Probar Login</button>
+            <div id="login-response"></div>
+            <div id="token-display" class="token-display" style="display:none;">
+                <strong>Token guardado:</strong><br>
+                <span id="token-text"></span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Obtener Lotes</h3>
+            <p class="info">Requiere autenticación (hacer login primero)</p>
+            <button onclick="testLotes()">Obtener Lotes</button>
+            <div id="lotes-response"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Obtener Ventas Diarias</h3>
+            <p class="info">Requiere autenticación</p>
+            <button onclick="testVentas()">Obtener Ventas</button>
+            <div id="ventas-response"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5. Obtener Alertas</h3>
+            <p class="info">Requiere autenticación</p>
+            <button onclick="testAlertas()">Obtener Alertas</button>
+            <div id="alertas-response"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let authToken = null;
+
+        function showResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.className = isError ? 'response error' : 'response';
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function testHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                showResponse('health-response', data);
+            } catch (error) {
+                showResponse('health-response', { error: error.message }, true);
+            }
+        }
+
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@huevify.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.token) {
+                    authToken = data.token;
+                    document.getElementById('token-display').style.display = 'block';
+                    document.getElementById('token-text').textContent = authToken;
+                    showResponse('login-response', data);
+                } else {
+                    showResponse('login-response', data, true);
+                }
+            } catch (error) {
+                showResponse('login-response', { error: error.message }, true);
+            }
+        }
+
+        async function testLotes() {
+            if (!authToken) {
+                showResponse('lotes-response', { error: 'Debes hacer login primero' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/lotes`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                showResponse('lotes-response', data, !response.ok);
+            } catch (error) {
+                showResponse('lotes-response', { error: error.message }, true);
+            }
+        }
+
+        async function testVentas() {
+            if (!authToken) {
+                showResponse('ventas-response', { error: 'Debes hacer login primero' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/ventas/diarias`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                showResponse('ventas-response', data, !response.ok);
+            } catch (error) {
+                showResponse('ventas-response', { error: error.message }, true);
+            }
+        }
+
+        async function testAlertas() {
+            if (!authToken) {
+                showResponse('alertas-response', { error: 'Debes hacer login primero' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/alertas`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                showResponse('alertas-response', data, !response.ok);
+            } catch (error) {
+                showResponse('alertas-response', { error: error.message }, true);
+            }
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            testHealth();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "logo_huevify.jpg"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "logo_huevify.jpg"
+  windows:
+    generate: true
+    image_path: "logo_huevify.jpg"
+  macos:
+    generate: true
+    image_path: "logo_huevify.jpg"
+  linux:
+    generate: true
+    image_path: "logo_huevify.jpg"
